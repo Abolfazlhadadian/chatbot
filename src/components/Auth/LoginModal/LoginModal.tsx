@@ -1,32 +1,308 @@
-/**
- * @fileoverview Login Modal Component
- * @description A modal dialog for user authentication with form validation
- * @author Electro Kavir Development Team
- * @since 1.0.0
- */
-
 "use client"
 
-import type React from "react"
-import { useState, type FormEvent } from "react"
-import { useAuth } from "../../../contexts/AuthContext"
-import "./LoginModal.css"
+import React, { useState, type FormEvent } from "react";
+import { useAuth } from "../../../contexts";
+import { useNavigate } from "react-router-dom";
+import ButtonLogin from "./../../ui/Button/Button_Login";
+import InputLogin from "../../ui/Input/Input_Login";
+import { EyeOpenIconLogin, EyeClosedIconLogin } from "../../ui/Icons/Icons_Login";
 
-// ============================================
-// Types & Interfaces
-// ============================================
-
+// Inlined CSS from LoginModal.css
+const loginModalStyles = `
 /**
- * Login credentials interface
+ * LoginModal Component Styles
+ * @description Styles for the login modal component
+ * @author Electro Kavir Development Team
  */
+
+.login-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  background-image: url('/login-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.login-modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.login-modal-container {
+  position: relative;
+  z-index: 10;
+  width: 587px;
+  max-width: calc(100% - 32px);
+  background: var(--color-modal-bg);
+  border-radius: 24px;
+  padding: 50px 53px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.login-modal-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 480px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* ============================================
+   LOGIN MODAL - Logo
+   ============================================ */
+
+.login-modal-logo {
+  width: 61px;
+  height: 80px;
+  object-fit: contain;
+}
+
+/* ============================================
+   LOGIN MODAL - Welcome Section
+   ============================================ */
+
+.login-modal-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+}
+
+.login-modal-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.login-modal-title {
+  font-family: var(--font-family);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 50px;
+  text-align: center;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.login-modal-subtitle {
+  font-family: var(--font-family);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 28px;
+  text-align: center;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* ============================================
+   LOGIN MODAL - Form Section
+   ============================================ */
+
+.login-modal-form-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  width: 100%;
+}
+
+.login-modal-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.login-modal-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+/* ============================================
+   LOGIN MODAL - Input Fields
+   ============================================ */
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.login-field-label {
+  width: 100%;
+  font-family: var(--font-family);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 25px;
+  text-align: right;
+  color: var(--color-text-primary);
+}
+
+.login-field-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 10px 16px;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-family: var(--font-family);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: right;
+  direction: rtl;
+  color: var(--color-text-primary);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-field-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(3, 139, 134, 0.2);
+}
+
+.login-field-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.login-field-input--with-icon {
+  padding: 10px 16px 10px 50px;
+}
+
+.login-field-error {
+  color: #EF4444;
+  font-size: 13px;
+  margin: 0;
+  text-align: right;
+  width: 100%;
+}
+
+/* ============================================
+   LOGIN MODAL - Password Field
+   ============================================ */
+
+.login-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.login-password-toggle {
+  position: absolute;
+  left: 12px;
+  top: 70%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-medium-gray);
+  transition: color 0.2s ease;
+}
+
+.login-password-toggle:hover {
+  color: var(--color-text-secondary);
+}
+
+.login-password-toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ============================================
+   LOGIN MODAL - Error Message
+   ============================================ */
+
+.login-error-message {
+  padding: 14px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+  width: 100%;
+}
+
+.login-error-text {
+  color: #EF4444;
+  font-size: 14px;
+  text-align: center;
+  margin: 0;
+}
+
+/* ============================================
+   LOGIN MODAL - Submit Button
+   ============================================ */
+
+.login-submit-btn {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  gap: 10px;
+  width: 257px;
+  height: 56px;
+  background: var(--color-primary);
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 28px;
+  text-align: center;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.login-submit-btn:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+`;
+
 export interface LoginCredentials {
-  personnelCode: string
+  username: string  // ✅ تغییر از personnelCode به username
   password: string
 }
 
-/**
- * Props interface for LoginModal component
- */
 export interface LoginModalProps {
   /** Whether the modal is open */
   isOpen: boolean
@@ -36,155 +312,95 @@ export interface LoginModalProps {
   onLoginSuccess?: (credentials: LoginCredentials) => void
 }
 
-// ============================================
-// Icon Components
-// ============================================
+const validateUsername = (username: string): string | null => {
+  const trimmed = username.trim()
 
-/**
- * Eye open icon for showing password
- */
-const EyeOpenIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path 
-      d="M12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5C17 19.5 21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17ZM12 9C10.34 9 9 10.34 9 12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9Z" 
-      fill="currentColor"
-    />
-  </svg>
-)
-
-/**
- * Eye closed icon for hiding password
- */
-const EyeClosedIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path 
-      d="M12 7C14.76 7 17 9.24 17 12C17 12.65 16.87 13.26 16.64 13.83L19.56 16.75C21.07 15.49 22.26 13.86 22.99 12C21.26 7.61 16.99 4.5 11.99 4.5C10.59 4.5 9.25 4.75 8.01 5.2L10.17 7.36C10.74 7.13 11.35 7 12 7ZM2 4.27L4.28 6.55L4.74 7.01C3.08 8.3 1.78 10.02 1 12C2.73 16.39 7 19.5 12 19.5C13.55 19.5 15.03 19.2 16.38 18.66L16.8 19.08L19.73 22L21 20.73L3.27 3L2 4.27ZM7.53 9.8L9.08 11.35C9.03 11.56 9 11.78 9 12C9 13.66 10.34 15 12 15C12.22 15 12.44 14.97 12.65 14.92L14.2 16.47C13.53 16.8 12.79 17 12 17C9.24 17 7 14.76 7 12C7 11.21 7.2 10.47 7.53 9.8ZM11.84 9.02L14.99 12.17L15.01 12.01C15.01 10.35 13.67 9.01 12.01 9.01L11.84 9.02Z" 
-      fill="currentColor"
-    />
-  </svg>
-)
-
-// ============================================
-// Validation Functions
-// ============================================
-
-/**
- * Validate personnel code
- * @param code - Personnel code to validate
- * @returns Error message or null if valid
- */
-const validatePersonnelCode = (code: string): string | null => {
-  const trimmedCode = code.trim()
-  
-  if (!trimmedCode) {
-    return "کد پرسنلی اجباری است"
+  if (!trimmed) {
+    return "نام کاربری اجباری است"
   }
-  if (!/^\d+$/.test(trimmedCode)) {
-    return "کد پرسنلی باید فقط شامل اعداد باشد"
+
+  // ✅ محدودیت انعطاف‌پذیر: فقط از فاصله جلوگیری می‌کنیم
+  if (trimmed.includes(' ')) {
+    return "نام کاربری نمی‌تونه شامل فاصله باشه"
   }
-  if (trimmedCode.length < 3) {
-    return "کد پرسنلی باید حداقل ۳ رقم باشد"
+
+  if (trimmed.length < 3) {
+    return "نام کاربری باید حداقل ۳ کاراکتر باشه"
   }
-  
+
+  // ✅ پشتیبانی از:
+  // - شماره پرسنلی: 12345
+  // - نام کاربری: ali_ahmadi, john.doe
+  // - email-style: user@domain.com
+  // - ترکیبی: ali123, user_2024
+
   return null
 }
 
-/**
- * Validate password
- * @param password - Password to validate
- * @returns Error message or null if valid
- */
 const validatePassword = (password: string): string | null => {
   const trimmedPassword = password.trim()
-  
+
   if (!trimmedPassword) {
     return "رمز عبور اجباری است"
   }
   if (trimmedPassword.length < 4) {
     return "رمز عبور باید حداقل ۴ کاراکتر باشد"
   }
-  
+
   return null
 }
 
-/**
- * Validate all form fields
- * @param data - Form data to validate
- * @returns Object with field errors
- */
 const validateForm = (data: LoginCredentials): Partial<LoginCredentials> => {
   const errors: Partial<LoginCredentials> = {}
-  
-  const personnelCodeError = validatePersonnelCode(data.personnelCode)
-  if (personnelCodeError) errors.personnelCode = personnelCodeError
-  
+
+  const usernameError = validateUsername(data.username)
+  if (usernameError) errors.username = usernameError
+
   const passwordError = validatePassword(data.password)
   if (passwordError) errors.password = passwordError
-  
+
   return errors
 }
 
-// ============================================
-// Main Component
-// ============================================
 
-/**
- * Login Modal component for user authentication
- *
- * @component LoginModal
- * @description
- * A modal dialog that presents a login form with personnel code and password fields.
- * Includes form validation, loading states, error handling, and proper RTL support.
- *
- * @example
- * ```tsx
- * <LoginModal
- *   isOpen={showLoginModal}
- *   onClose={() => setShowLoginModal(false)}
- *   onLoginSuccess={(creds) => console.log('Logged in!', creds)}
- * />
- * ```
- */
+
 export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps) {
-  // ============================================
-  // Hooks
-  // ============================================
-  
-  const { login } = useAuth()
-  
+  const { login } = useAuth();
+  const navigate = useNavigate();
   // ============================================
   // State Management
   // ============================================
-  
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Partial<LoginCredentials>>({})
   const [formData, setFormData] = useState<LoginCredentials>({
-    personnelCode: "",
+    username: "",
     password: "",
   })
-
-  // ============================================
-  // Event Handlers
-  // ============================================
-
-  /**
-   * Handle form input changes
-   */
   const handleInputChange = (field: keyof LoginCredentials, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
-    
+
     // Clear field error when user starts typing
     if (fieldErrors[field]) {
       setFieldErrors(prev => ({ ...prev, [field]: undefined }))
     }
-    
+
     // Clear global error
     if (error) {
       setError(null)
     }
   }
+
+  // Inject styles on first render
+  React.useEffect(() => {
+    if (!document.getElementById('login-modal-styles')) {
+      const style = document.createElement('style');
+      style.id = 'login-modal-styles';
+      style.innerHTML = loginModalStyles;
+      document.head.appendChild(style);
+    }
+  }, []);
 
   /**
    * Handle form submission with AuthContext
@@ -205,34 +421,26 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
     setError(null)
 
     try {
-      // Call AuthContext login - this will authenticate and redirect
-      await login(formData)
-      
-      // Call optional success callback
-      onLoginSuccess?.(formData)
-      
-      // Reset form
-      handleModalClose()
-      
-      console.log("✅ Login successful! Redirecting to chat...")
+      // استفاده از API جدید
+      const success = await login(formData.username, formData.password)
+
+      if (success) {
+        // موفقیت‌آمیز بود
+        onLoginSuccess?.(formData)
+        setShowPassword(false)
+        onClose()
+        navigate("/chatbot")
+      } else {
+        // خطا از سمت سرور
+        setError("نام کاربری یا رمز عبور اشتباه است")
+      }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "خطا در ارتباط با سرور. لطفا دوباره تلاش کنید."
+      // خطای غیرمنتظره
+      const errorMessage = err instanceof Error ? err.message : "خطا در ارتباط با سرور"
       setError(errorMessage)
-      console.error("Login failed:", err)
     } finally {
       setIsLoading(false)
     }
-  }
-
-  /**
-   * Handle modal close with form reset
-   */
-  const handleModalClose = () => {
-    setFormData({ personnelCode: "", password: "" })
-    setFieldErrors({})
-    setError(null)
-    setShowPassword(false)
-    onClose()
   }
 
   /**
@@ -257,15 +465,11 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
     }
   }
 
-  // ============================================
-  // Computed Values
-  // ============================================
 
-  const isSubmitDisabled = isLoading || !formData.personnelCode.trim() || !formData.password.trim()
 
-  // ============================================
-  // Render
-  // ============================================
+  const isSubmitDisabled = isLoading || !formData.username.trim() || !formData.password.trim()
+
+
 
   if (!isOpen) return null
 
@@ -302,36 +506,28 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
                 className="login-modal-form"
               >
                 {/* Input fields */}
+
                 <div className="login-modal-fields">
-                  {/* Personnel Code Field */}
-                  <div className="login-field">
-                    <label htmlFor="personnelCode" className="login-field-label">
-                      کد پرسنلی
-                    </label>
-                    <input
-                      id="personnelCode"
-                      type="text"
-                      value={formData.personnelCode}
-                      onChange={e => handleInputChange("personnelCode", e.target.value)}
-                      placeholder="کد پرسنلی خود را وارد نمایید"
-                      disabled={isLoading}
-                      required
-                      autoComplete="username"
-                      className="login-field-input"
-                    />
-                    {fieldErrors.personnelCode && (
-                      <p className="login-field-error">{fieldErrors.personnelCode}</p>
-                    )}
-                  </div>
+                  {/* Username Field - پشتیبانی از شماره پرسنلی و نام کاربری */}
+                  <InputLogin
+                    id="username"
+                    label="نام کاربری یا کد پرسنلی"
+                    type="text"
+                    value={formData.username}
+                    onChange={e => handleInputChange("username", e.target.value)}
+                    placeholder="نام کاربری یا کد پرسنلی خود را وارد کنید"
+                    disabled={isLoading}
+                    required
+                    autoComplete="username"
+                    error={fieldErrors.username}
+                  />
 
                   {/* Password Field */}
                   <div className="login-field">
-                    <label htmlFor="password" className="login-field-label">
-                      رمز عبور
-                    </label>
                     <div className="login-password-wrapper">
-                      <input
+                      <InputLogin
                         id="password"
+                        label="رمز عبور"
                         type={showPassword ? "text" : "password"}
                         value={formData.password}
                         onChange={e => handleInputChange("password", e.target.value)}
@@ -340,6 +536,7 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
                         required
                         autoComplete="current-password"
                         className="login-field-input login-field-input--with-icon"
+                        error={fieldErrors.password}
                       />
                       <button
                         type="button"
@@ -349,16 +546,24 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
                         tabIndex={-1}
                         aria-label={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
                       >
-                        {showPassword ? <EyeOpenIcon /> : <EyeClosedIcon />}
+                        {showPassword ? <EyeOpenIconLogin /> : <EyeClosedIconLogin />}
                       </button>
                     </div>
-                    {fieldErrors.password && (
-                      <p className="login-field-error">{fieldErrors.password}</p>
-                    )}
                   </div>
                 </div>
 
-                {/* Error Message */}
+                {/* ✅ DEMO MODE NOTICE */}
+      <div style={{ textAlign: 'center', marginBottom: 24, padding: '12px', backgroundColor: 'rgba(59, 130, 246, 0.1)', borderRadius: 8, border: '1px solid rgba(59, 130, 246, 0.3)' }}>
+        <p style={{ margin: '8px 0', fontSize: 13, color: '#3B82F6' }}>
+          💡 <strong>حالت آفلاین:</strong> سرور در دسترس نیست
+        </p>
+        <p style={{ margin: '8px 0', fontSize: 12, color: '#3B82F6' }}>
+          برای دیدن صفحه چت‌بات:<br />
+          <strong>نام کاربری:</strong> admin | <strong>رمز:</strong> admin123
+        </p>
+      </div>
+
+      {/* Error Message */}
                 {error && (
                   <div className="login-error-message">
                     <p className="login-error-text">{error}</p>
@@ -366,13 +571,14 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
                 )}
 
                 {/* Submit Button */}
-                <button
+                <ButtonLogin
                   type="submit"
                   disabled={isSubmitDisabled}
+                  loading={isLoading}
                   className="login-submit-btn"
                 >
-                  {isLoading ? "در حال ورود..." : "ورود"}
-                </button>
+                  ورود
+                </ButtonLogin>
               </form>
             </div>
           </div>
@@ -382,4 +588,7 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
   )
 }
 
+
+
 LoginModal.displayName = "LoginModal"
+export default LoginModal;

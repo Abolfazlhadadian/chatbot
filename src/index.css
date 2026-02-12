@@ -1,33 +1,34 @@
 /* Import Vazirmatn Font */
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
 
 /* Custom CSS Variables */
 :root {
   /* Font Family */
-  --font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-family: 'Vazirmatn', system-ui, sans-serif;
   
   /* Primary Colors */
   --color-primary: #038B86;
-  --color-primary-dark: #027570;
-  --color-primary-light: #04A39D;
+  --color-primary-dark: #047d75;
   
   /* Grayscale */
-  --color-white: #FFFFFF;
+  --color-white: #fff;
   --color-light-gray: #E0E0E0;
   --color-medium-gray: #686868;
   --color-dark-panel: #40414E;
   --color-dark-bg: #343541;
+  --color-dark-sidebar: #202123;
+  --color-dark-card: #2D2D3A;
   --color-black: #000000;
   
   /* Semantic Colors */
   --color-app-bg: #40414E;
   --color-modal-bg: #343541;
   --color-input-bg: #40414E;
-  --color-border: #686868;
-  --color-text-primary: #FFFFFF;
+  --color-border: #565869;
+  --color-text-primary: #ECECF1;
   --color-text-secondary: #E0E0E0;
-  --color-text-muted: #686868;
-  --color-placeholder: #E0E0E0;
+  --color-text-muted: #A0A0B0;
+  --color-placeholder: #A0A0B0;
 }
 
 /* Input placeholder styles */
@@ -49,6 +50,32 @@ html, body {
 /* RTL Support */
 [dir="rtl"] {
   direction: rtl;
+}
+
+/* Global Scrollbar Styling for Webkit browsers */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #565869;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #676879;
+}
+
+/* Firefox Scrollbar */
+* {
+  scrollbar-color: #565869 transparent;
+  scrollbar-width: thin;
 }
 
 /* Custom animations */
@@ -111,6 +138,7 @@ html, body {
   background: #686868;
   border-radius: 3px;
 }
+
 /* Chat message animations */
 @keyframes slideInUp {
   from {
@@ -150,8 +178,188 @@ html, body {
     transform: translateY(-10px);
   }
 }
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  background: linear-gradient(135deg, #23243a 0%, #343541 100%);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* فرم لاگین زیبا */
+.login-card {
+  background: linear-gradient(120deg, #23243a 60%, #343541 100%);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25), 0 1.5px 8px 0 #23243a44;
+  border-radius: 2rem;
+  border: 1.5px solid #23243a;
+  padding: 2.5rem 2rem 2rem 2rem;
+  max-width: 380px;
+  width: 100%;
+  margin: auto;
+  transition: box-shadow 0.2s;
+}
+.login-card input {
+  background: #23243a;
+  border: 1.5px solid #393a4b;
+  color: #fff;
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+.login-card input:focus {
+  border: 1.5px solid #dc2626;
+  outline: none;
+  box-shadow: 0 0 0 2px #dc262655;
+}
+.login-card button {
+  background: linear-gradient(90deg, #dc2626 60%, #f87171 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  padding: 0.9rem 0;
+  margin-top: 0.5rem;
+  box-shadow: 0 2px 8px 0 #dc262633;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.login-card button:hover {
+  background: linear-gradient(90deg, #b91c1c 60%, #ef4444 100%);
+  box-shadow: 0 4px 16px 0 #dc262655;
+}
+
+/* پیام چت حبابی */
+.bubble-user, .bubble-bot {
+  border-radius: 1.2rem;
+  padding: 0.8rem 1.2rem;
+  margin-bottom: 0.2rem;
+  max-width: 80vw;
+  word-break: break-word;
+  font-size: 1.05rem;
+}
+.bubble-user {
+  background: #40414E;
+  color: #fff;
+}
+.bubble-bot {
+  background: #343541;
+  color: #E0E0E0;
+}
+
+/* دکمه‌های گرد و مدرن */
+.modern-btn {
+  background: linear-gradient(90deg, #dc2626 60%, #f87171 100%);
+  color: #fff;
+  border: none;
+  border-radius: 1rem;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.7rem 1.5rem;
+  box-shadow: 0 2px 8px 0 #dc262633;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.modern-btn:hover {
+  background: linear-gradient(90deg, #b91c1c 60%, #ef4444 100%);
+  box-shadow: 0 4px 16px 0 #dc262655;
+}
+
+/* فیلد ورودی چت */
+.chat-input {
+  background: #23243a;
+  border: 1.5px solid #393a4b;
+  color: #fff;
+  border-radius: 1rem;
+  padding: 1rem 1.2rem;
+  font-size: 1.1rem;
+}
+.chat-input:focus {
+  border: 1.5px solid #dc2626;
+  outline: none;
+}
+
+/* ریسپانسیو */
+@media (max-width: 600px) {
+  .login-card {
+    padding: 1.2rem 0.5rem 1.5rem 0.5rem;
+    border-radius: 1.2rem;
+    max-width: 98vw;
+  }
+  .bubble-user, .bubble-bot {
+    font-size: 0.98rem;
+    padding: 0.7rem 0.7rem;
+  }
+}
+
+/* Scrollbar styles */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #4a4b5a;
+  border-radius: 3px;
+}
+
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #E0E0E0;
+  background: #6b6c7a;
+}
+
+/* Chat message animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-enter {
+  animation: slideInUp 0.3s ease-out;
+}
+
+/* Typing indicator */
+.typing-dot {
+  animation: typing 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    opacity: 0.5;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
 }
 
 /* Chat specific styles */
@@ -172,85 +380,13 @@ html, body {
   @apply ml-auto mr-0;
 }
 
-/* Body styles */
-body {
-  margin: 0;
-  font-family: 'Vazirmatn', system-ui, sans-serif;
-  background-color: var(--color-app-bg);
-  color: var(--color-text-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
+/* Default link styles */
 a {
   font-weight: 500;
   color: #646cff;
   text-decoration: inherit;
 }
+
 a:hover {
   color: #535bf2;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
 }
