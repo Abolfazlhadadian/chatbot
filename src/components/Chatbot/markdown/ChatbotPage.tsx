@@ -14,7 +14,7 @@ import frame14 from '../../assets/frame14.png';
 // تابع تشخیص زبان متن (فارسی/عربی یا انگلیسی)
 const detectDirection = (text: string): 'rtl' | 'ltr' => {
   // حذف تگ‌های HTML و فضاهای خالی
-  const cleanText = text.replace(/<[^>]*>/g, '').trim();
+  const cleanText = text.replace(/[<>]/g, '').trim();
   
   // الگوی کاراکترهای فارسی و عربی
   const persianArabicPattern = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
