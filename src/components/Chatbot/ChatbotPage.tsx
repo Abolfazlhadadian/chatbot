@@ -404,9 +404,6 @@ const ChatbotPage: React.FC = () => {
     }
   }, [chatMessages]);
 
-  // آیا وارد حالت چت شده‌ایم؟
-  const inChat = chatMessages.length > 1;
-
   // ارسال پیام به بک‌اند با Streaming
   const sendToBackend = async (msg: string, files?: File[], forcedChatId?: number) => {
     setIsTyping(true);
